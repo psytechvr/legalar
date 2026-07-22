@@ -45,7 +45,7 @@ function normalizeEmail(raw) {
 // Registro y login — tenants (clientes/estudios)
 // ---------------------------------------------------------------------------
 
-// Autoregistro: cualquiera puede crear su propio estudio con trial de 14 días.
+// Autoregistro: cualquiera puede crear su propio estudio con trial de 7 días.
 // Un admin de plataforma también puede pre-cargar usuarios desde /admin (con o
 // sin contraseña inicial) — ver admin.js.
 export function register({ email, password, fullName, firmName }) {

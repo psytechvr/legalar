@@ -158,7 +158,7 @@ try {
 
 export const q = {
   createTenant: db.prepare(
-    `INSERT INTO tenants (name, trial_ends_at) VALUES (?, datetime('now', '+14 days'))`
+    `INSERT INTO tenants (name, trial_ends_at) VALUES (?, datetime('now', '+7 days'))`
   ),
   getTenant: db.prepare(`SELECT * FROM tenants WHERE id = ?`),
   listTenants: db.prepare(`SELECT * FROM tenants ORDER BY created_at DESC`),
@@ -174,7 +174,7 @@ export const q = {
   listUsersWithTenant: db.prepare(`
     SELECT u.id, u.email, u.full_name, u.role, u.disabled_at, u.invited_by, u.created_at,
            u.password_hash IS NOT NULL AS activated,
-           t.id AS tenant_id, t.name AS tenant_name
+           t.id AS tenant_id, t.name AS tenant_name, t.plan AS tenant_plan, t.trial_ends_at AS tenant_trial_ends_at
     FROM users u JOIN tenants t ON t.id = u.tenant_id
     ORDER BY u.created_at DESC
   `),

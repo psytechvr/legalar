@@ -256,7 +256,14 @@
       el.innerHTML = `<div class="notice err">${escapeHtml(err.message)}</div>`;
       return;
     }
+    state.userTrialSortDir = state.userTrialSortDir || "asc";
+    drawWhitelistTable();
+  }
+
+  function drawWhitelistTable() {
+    const el = document.getElementById("page-inner");
     const { admins, users } = state.whitelist;
+    const trialArrow = state.userTrialSortDir === "asc" ? "▲" : "▼";
 
     el.innerHTML = `
       <h1>Whitelist</h1>
@@ -298,8 +305,10 @@
         <button type="submit">Agregar cliente</button>
       </form>
       <table class="admin-table">
-        <thead><tr><th>Email</th><th>Nombre</th><th>Estudio</th><th>Estado</th><th></th></tr></thead>
-        <tbody>${users.map((u) => `
+        <thead><tr><th>Email</th><th>Nombre</th><th>Estudio</th><th>Estado</th><th id="user-trial-sort" style="cursor:pointer">Prueba restante ${trialArrow}</th><th></th></tr></thead>
+        <tbody>${users.map((u) => {
+          const trial = trialRemaining({ plan: u.tenantPlan, trialEndsAt: u.trialEndsAt });
+          return `
           <tr>
             <td>${escapeHtml(u.email)}</td>
             <td>${escapeHtml(u.fullName)}</td>
@@ -308,6 +317,7 @@
               ${u.disabled ? `<span class="pill err">Deshabilitado</span>`
                 : u.activated ? `<span class="pill ok">Con contraseña</span>` : `<span class="pill warn">Sin contraseña</span>`}
             </td>
+            <td title="${escapeHtml(trial.tooltip)}">${trial.cls ? `<span class="pill ${trial.cls}">${trial.label}</span>` : trial.label}</td>
             <td>
               <button class="btn-small" data-setpw-user="${u.id}">Editar contraseña</button>
               ${u.disabled
@@ -315,9 +325,24 @@
                 : `<button class="btn-small danger" data-disable-user="${u.id}">Deshabilitar</button>`}
               <button class="btn-small danger" data-del-user="${u.id}">Borrar</button>
             </td>
-          </tr>`).join("") || `<tr><td colspan="5" style="color:var(--text-dim)">Sin clientes todavía.</td></tr>`}
+          </tr>`;
+        }).join("") || `<tr><td colspan="6" style="color:var(--text-dim)">Sin clientes todavía.</td></tr>`}
         </tbody>
       </table>`;
+
+    document.getElementById("user-trial-sort").onclick = () => {
+      state.userTrialSortDir = state.userTrialSortDir === "asc" ? "desc" : "asc";
+      const dir = state.userTrialSortDir === "asc" ? 1 : -1;
+      state.whitelist.users = [...users].sort((a, b) => {
+        const av = trialRemaining({ plan: a.tenantPlan, trialEndsAt: a.trialEndsAt }).sortValue;
+        const bv = trialRemaining({ plan: b.tenantPlan, trialEndsAt: b.trialEndsAt }).sortValue;
+        if (av === null && bv === null) return 0;
+        if (av === null) return 1;
+        if (bv === null) return -1;
+        return (av - bv) * dir;
+      });
+      drawWhitelistTable();
+    };
 
     const newUserUnlimited = document.getElementById("new-user-unlimited");
     const newUserLimit = document.getElementById("new-user-limit");

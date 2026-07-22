@@ -127,7 +127,7 @@
           <div class="form-error" id="auth-error"></div>
         </form>
         <div class="auth-switch"><a href="#/forgot-password">¿Olvidaste tu contraseña?</a></div>
-        <div class="auth-switch">¿No tenés cuenta? <a href="#/registro">Probala gratis 14 días</a></div>
+        <div class="auth-switch">¿No tenés cuenta? <a href="#/registro">Probala gratis 7 días</a></div>
         ${googleButtonHtml("user")}
       </div></div>`;
     document.getElementById("auth-form").onsubmit = async (e) => {
@@ -155,7 +155,7 @@
           <div class="field"><label>Email</label><input name="email" type="email" required /></div>
           <div class="field"><label>Contraseña</label><input name="password" type="password" required minlength="8" /></div>
           <p style="font-size:12.5px;color:var(--text-dim);margin:-6px 0 10px">Mínimo 8 caracteres, con al menos una letra y un número.</p>
-          <button class="btn-primary" type="submit">Crear cuenta — 14 días gratis</button>
+          <button class="btn-primary" type="submit">Crear cuenta — 7 días gratis</button>
           <div class="form-error" id="auth-error"></div>
         </form>
         <div class="auth-switch">¿Ya tenés cuenta? <a href="#/login">Ingresá</a></div>

@@ -41,6 +41,7 @@ export function registerAdminRoutes(app) {
       activated: Boolean(u.activated), disabled: Boolean(u.disabled_at),
       invitedBy: u.invited_by, createdAt: u.created_at,
       tenantId: u.tenant_id, tenantName: u.tenant_name,
+      tenantPlan: u.tenant_plan, trialEndsAt: u.tenant_trial_ends_at,
     })),
   })));
 
@@ -78,7 +79,7 @@ export function registerAdminRoutes(app) {
     return { ok: true };
   }));
 
-  // Da de alta un cliente: crea su estudio (tenant, trial de 14 días) y lo agrega
+  // Da de alta un cliente: crea su estudio (tenant, trial de 7 días) y lo agrega
   // a la whitelist. Igual que con admins, la contraseña es opcional.
   app.post("/api/admin/whitelist/users", adminAuth(({ admin }, req) => {
     const email = normalizeEmail(req.body?.email);

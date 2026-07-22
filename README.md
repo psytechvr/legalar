@@ -32,7 +32,7 @@ server/
   googleAuth.js        Login con Google OAuth 2.0 — código completo, DESHABILITADO (ver abajo)
   admin.js             Rutas /api/admin/* (whitelist, modelo por defecto, estudios, reset de password ajeno)
   db.js               SQLite (tenants, usuarios/whitelist, admins de plataforma, tokens de reset, conversaciones, uso)
-  billing.js          Trial 14 días + suscripciones Mercado Pago (preapproval + webhook)
+  billing.js          Trial 7 días + suscripciones Mercado Pago (preapproval + webhook)
   openrouter.js        Cliente de OpenRouter: /models (filtrados por soporte de tools) y streaming de /chat/completions
   chat.js              Loop de tool-use (formato function-calling estilo OpenAI, streaming SSE)
   mcp/registry.js      Pool de conectores: cada fuente corre como proceso MCP stdio, expuesta como una tool "despachadora"
@@ -41,7 +41,7 @@ vendor/mcp-legal-ar/  Conectores vendoreados (build JS). saij-mcp/ tiene su prop
                       se instala solo vía el postinstall del package.json raíz.
 ```
 
-- **Auth**: email + contraseña (bcrypt, 10 rounds). Los clientes se autoregistran (`/#/registro`, crea su estudio con trial de 14 días) o los da de alta un admin desde `/admin`. Los admins de plataforma **nunca se autoregistran** — los crea otro admin (o el bootstrap inicial).
+- **Auth**: email + contraseña (bcrypt, 10 rounds). Los clientes se autoregistran (`/#/registro`, crea su estudio con trial de 7 días) o los da de alta un admin desde `/admin`. Los admins de plataforma **nunca se autoregistran** — los crea otro admin (o el bootstrap inicial).
 - **Whitelist**: dos tablas — `platform_admins` (gente que entra a `/admin`) y `users` (clientes; cada fila pertenece a un `tenant`/estudio). El admin puede agregar cualquiera de las dos desde el dashboard, con o sin contraseña inicial.
 - **Reset de contraseña**: `/#/forgot-password` (o `/admin/#/forgot-password`) genera un token de un solo uso, válido 1 hora. **No hay envío de email configurado todavía** — el link se imprime en los logs del servidor (`[auth] link de reset de contraseña para ...`). Ver "Enviar email real" abajo.
 - **Modelo de IA**: lo elige únicamente el admin desde `/admin` → Modelo de IA — es el mismo para todos los estudios.
