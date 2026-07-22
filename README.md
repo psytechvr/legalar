@@ -36,7 +36,9 @@ server/
   openrouter.js        Cliente de OpenRouter: /models (filtrados por soporte de tools) y streaming de /chat/completions
   chat.js              Loop de tool-use (formato function-calling estilo OpenAI, streaming SSE)
   mcp/registry.js      Pool de conectores: cada fuente corre como proceso MCP stdio, expuesta como una tool "despachadora"
-vendor/mcp-legal-ar/  Conectores vendoreados (build JS)
+vendor/mcp-legal-ar/  Conectores vendoreados (build JS). saij-mcp/ tiene su propio
+                      package.json (pdf-parse v1, distinto del v2 de la raíz) —
+                      se instala solo vía el postinstall del package.json raíz.
 ```
 
 - **Auth**: email + contraseña (bcrypt, 10 rounds). Los clientes se autoregistran (`/#/registro`, crea su estudio con trial de 14 días) o los da de alta un admin desde `/admin`. Los admins de plataforma **nunca se autoregistran** — los crea otro admin (o el bootstrap inicial).

@@ -7,7 +7,8 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node --watch server/index.js"
+    "dev": "node --watch server/index.js",
+    "postinstall": "npm install --prefix vendor/mcp-legal-ar/servers/saij-mcp"
   },
   "engines": {
     "node": ">=20.0.0"
