@@ -23,7 +23,7 @@
     const res = await fetch(path, {
       ...opts,
       headers: {
-        "Content-Type": "application/json",
+        ...(opts.body ? { "Content-Type": "application/json" } : {}),
         ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}),
         ...(opts.headers || {}),
       },
@@ -322,7 +322,13 @@
   }
 
   async function deleteConv(id) {
-    await api(`/api/conversations/${id}`, { method: "DELETE" });
+    if (!confirm("¿Eliminar esta conversación? No se puede deshacer.")) return;
+    try {
+      await api(`/api/conversations/${id}`, { method: "DELETE" });
+    } catch (err) {
+      alert(`No se pudo eliminar la conversación: ${err.message}`);
+      return;
+    }
     if (state.currentConv === id) { state.currentConv = null; state.messages = []; drawMessages(); }
     loadConversations();
   }

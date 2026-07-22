@@ -457,6 +457,17 @@
   }
 
   // ---------- Estudios (solo lectura) ----------
+  // trial_ends_at es la fecha de corte guardada al crear el estudio (createTenant
+  // en db.js) — de ahí calculamos días restantes, sin necesitar un job aparte.
+  function trialRemaining(t) {
+    if (t.plan !== "trial" || !t.trialEndsAt) return { label: "-", cls: "", tooltip: "", sortValue: null };
+    const end = new Date(t.trialEndsAt.replace(" ", "T") + "Z");
+    const days = Math.ceil((end - Date.now()) / 86400000);
+    const tooltip = `Vence: ${t.trialEndsAt} UTC`;
+    if (days <= 0) return { label: "Expirado", cls: "err", tooltip, sortValue: days };
+    return { label: `${days} día${days === 1 ? "" : "s"}`, cls: days <= 3 ? "warn" : "ok", tooltip, sortValue: days };
+  }
+
   async function renderTenants() {
     const el = document.getElementById("page-inner");
     el.innerHTML = "Cargando…";
@@ -466,16 +477,26 @@
       el.innerHTML = `<div class="notice err">${escapeHtml(err.message)}</div>`;
       return;
     }
+    state.tenantSortDir = state.tenantSortDir || "asc";
+    drawTenantsTable();
+  }
+
+  function drawTenantsTable() {
+    const el = document.getElementById("page-inner");
+    const arrow = state.tenantSortDir === "asc" ? "▲" : "▼";
     el.innerHTML = `
       <h1>Estudios</h1>
       <div class="sub">Vista general de todos los estudios dados de alta.</div>
       <table class="admin-table">
-        <thead><tr><th>Estudio</th><th>Plan</th><th>Estado</th><th>Límite mensual</th><th>Consultas (mes)</th><th>Creado</th></tr></thead>
-        <tbody>${state.tenants.map((t) => `
+        <thead><tr><th>Estudio</th><th>Plan</th><th>Estado</th><th id="trial-sort" style="cursor:pointer">Prueba restante ${arrow}</th><th>Límite mensual</th><th>Consultas (mes)</th><th>Creado</th></tr></thead>
+        <tbody>${state.tenants.map((t) => {
+          const trial = trialRemaining(t);
+          return `
           <tr>
             <td>${escapeHtml(t.name)}</td>
             <td>${t.plan === "pro" ? "Pro" : "Prueba"}</td>
             <td><span class="pill ${t.subscriptionStatus === "active" ? "ok" : t.subscriptionStatus === "trialing" ? "warn" : "err"}">${escapeHtml(t.subscriptionStatus)}</span></td>
+            <td title="${escapeHtml(trial.tooltip)}">${trial.cls ? `<span class="pill ${trial.cls}">${trial.label}</span>` : trial.label}</td>
             <td class="limit-cell" data-tenant-id="${t.id}">
               <div class="limit-view">
                 ${t.monthlyMessageLimit > 0 ? `${t.monthlyMessageLimit}/mes` : `<span class="pill ok">Tarifa plana</span>`}
@@ -492,9 +513,23 @@
             </td>
             <td>${t.usage.messages}</td>
             <td>${escapeHtml((t.createdAt || "").slice(0, 10))}</td>
-          </tr>`).join("") || `<tr><td colspan="6" style="color:var(--text-dim)">Sin estudios todavía.</td></tr>`}
+          </tr>`;
+        }).join("") || `<tr><td colspan="7" style="color:var(--text-dim)">Sin estudios todavía.</td></tr>`}
         </tbody>
       </table>`;
+
+    document.getElementById("trial-sort").onclick = () => {
+      state.tenantSortDir = state.tenantSortDir === "asc" ? "desc" : "asc";
+      const dir = state.tenantSortDir === "asc" ? 1 : -1;
+      state.tenants = [...state.tenants].sort((a, b) => {
+        const av = trialRemaining(a).sortValue, bv = trialRemaining(b).sortValue;
+        if (av === null && bv === null) return 0;
+        if (av === null) return 1; // los que no están en trial siempre al final
+        if (bv === null) return -1;
+        return (av - bv) * dir;
+      });
+      drawTenantsTable();
+    };
 
     el.querySelectorAll(".edit-limit-btn").forEach((btn) => (btn.onclick = () => {
       const cell = btn.closest(".limit-cell");
