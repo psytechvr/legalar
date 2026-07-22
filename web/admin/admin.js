@@ -16,7 +16,7 @@
     const res = await fetch(path, {
       ...opts,
       headers: {
-        "Content-Type": "application/json",
+        ...(opts.body ? { "Content-Type": "application/json" } : {}),
         ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}),
         ...(opts.headers || {}),
       },
